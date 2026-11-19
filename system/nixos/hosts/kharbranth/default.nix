@@ -25,6 +25,18 @@
 
   services.tailscale.enable = true;
 
+  services.ntopng = {
+    enable = false;
+    httpPort = 3000;
+    # "any" (default) monitors every interface incl. tailscale0;
+    # pin to the LAN NIC to cut overhead:
+    interfaces = [ "eno1" ];
+    extraConfig = ''
+      --local-networks=192.168.0.0/16,100.64.0.0/10
+      --dns-mode=1
+    '';
+  };
+
   nix.gc = {
     automatic = true;
     dates = "weekly";
