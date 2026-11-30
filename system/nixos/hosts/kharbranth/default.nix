@@ -1,4 +1,5 @@
 {
+  inputs,
   pkgs,
   user,
   lib,
@@ -7,7 +8,11 @@
 }:
 
 {
-  imports = [ ./hardware.nix ];
+  imports = [
+    ./hardware.nix
+    inputs.microvm.nixosModules.host
+    ./vm-hoid.nix
+  ];
 
   # man db
   documentation.man.cache.enable = true;
