@@ -33,7 +33,7 @@ rec {
           ]
         }
         if [[ -d ~/.local/state/nix/profiles ]]; then
-          dix $(find ~/.local/state/nix/profiles -name "home-manager-*-link" -type l | sort -V | tail -2) || echo "No previous home-manager generation found"
+          dix last --profile ~/.local/state/nix/profiles/home-manager || echo "No previous home-manager generation found"
         fi
       '';
 

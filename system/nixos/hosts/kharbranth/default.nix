@@ -82,7 +82,7 @@
         pkgs.nix
       ]
     }
-    dix $(find /nix/var/nix/profiles -name "system-*-link" -type l | sort -V | tail -2) || echo "No previous nixos generation found"
+    dix last || echo "No previous nixos generation found"
   '';
 
   home-manager.users."${user}" = self.lib.mkUserHome { config = ./home.nix; };
