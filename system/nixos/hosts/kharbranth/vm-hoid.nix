@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   pkgs,
   user,
@@ -7,6 +8,7 @@
 }:
 
 let
+  hostTimeZone = config.time.timeZone;
   name = "hoid";
   cid = 3;
   hostDir = "/home/${user}/agents/${name}";
@@ -15,6 +17,26 @@ let
   guestUid = 1000;
   guestHome = "/home/${guestUser}";
   unit = "microvm@${name}.service";
+  storeImage = "/var/lib/microvms/${name}/nix-store-overlay.img";
+
+  sshTarget = "${guestUser}@vsock/${toString cid}";
+
+  ensureRunning = ''
+    if ! systemctl is-active --quiet ${unit}; then
+      echo "starting ${name}..." >&2
+      systemctl start ${unit}
+    fi
+
+    attempts=0
+    until ssh -o ConnectTimeout=2 -o LogLevel=ERROR ${sshTarget} true 2>/dev/null; do
+      attempts=$((attempts + 1))
+      if (( attempts >= 60 )); then
+        echo "${name}: ssh not reachable after 60s, see journalctl -u ${unit}" >&2
+        exit 1
+      fi
+      sleep 1
+    done
+  '';
 
   attach = pkgs.writeShellApplication {
     name = "${name}-attach";
@@ -23,22 +45,25 @@ let
       pkgs.systemd
     ];
     text = ''
-      if ! systemctl is-active --quiet ${unit}; then
-        echo "starting ${name}..." >&2
-        systemctl start ${unit}
+      repo=''${1:-}
+      workspace="${hostDir}/workspace"
+      if [[ -z $repo || ! -d $workspace/$repo ]]; then
+        if [[ -z $repo ]]; then
+          echo "usage: ${name} attach <repo>" >&2
+        else
+          echo "${name} attach: no repo '$repo' in $workspace" >&2
+        fi
+        shopt -s nullglob
+        available=("$workspace"/*/)
+        available=("''${available[@]%/}")
+        echo "available: ''${available[*]##*/}" >&2
+        exit 1
       fi
 
-      attempts=0
-      until ssh -o ConnectTimeout=2 -o LogLevel=ERROR ${guestUser}@vsock/${toString cid} true 2>/dev/null; do
-        attempts=$((attempts + 1))
-        if (( attempts >= 60 )); then
-          echo "${name}: ssh not reachable after 60s, see journalctl -u ${unit}" >&2
-          exit 1
-        fi
-        sleep 1
-      done
+      ${ensureRunning}
 
-      exec ssh -t -o LogLevel=ERROR ${guestUser}@vsock/${toString cid} tmux new -A -s claude
+      # tm names the session after the repo and sets nd_env when there is a .nd
+      exec ssh -t -o LogLevel=ERROR ${sshTarget} "cd /workspace/$(printf %q "$repo") && tm"
     '';
   };
 
@@ -116,12 +141,15 @@ let
   dispatch = pkgs.writeShellApplication {
     inherit name;
     runtimeInputs = [
+      pkgs.openssh
+      pkgs.systemd
       attach
       clone
     ];
     text = ''
       if (( $# == 0 )); then
-        exec ${name}-attach
+        ${ensureRunning}
+        exec ssh -t -o LogLevel=ERROR ${sshTarget} "cd /workspace && exec zsh -l"
       fi
 
       command=$1
@@ -171,8 +199,17 @@ in
         vsock.cid = cid;
         vsock.ssh.enable = true;
 
-        # this lives on the guests tmpfs root and is gone on reboot
         writableStoreOverlay = "/nix/.rw-store";
+
+        # on tmpfs the overlay and builds would be capped at half the vm's ram;
+        # the image is sparse and deleted on every start (see preStart below)
+        volumes = [
+          {
+            image = storeImage;
+            mountPoint = "/nix/.rw-store";
+            size = 102400;
+          }
+        ];
 
         shares = [
           {
@@ -204,6 +241,7 @@ in
       };
 
       networking.hostName = name;
+      time.timeZone = hostTimeZone;
 
       nix = {
         settings = {
@@ -216,6 +254,8 @@ in
             "iff-dotfiles.cachix.org-1:9PzCJ44z3MuyvrvjkbbMWCDl5Rrf9nt3OZHq446Wn58="
           ];
         };
+        # the default build dir is on the tmpfs root, which is too small for e.g. rust toolchains
+        settings.build-dir = "/nix/.rw-store/builds";
         # microvm.nix does not go through lib.nixosSystem, so nothing pins nixpkgs for us
         registry.nixpkgs.flake = inputs.nixpkgs;
         nixPath = [ "nixpkgs=flake:nixpkgs" ];
@@ -244,6 +284,8 @@ in
         enable = true;
         config.include.path = "${../../../../home/modules/programs/git-config}";
       };
+
+      systemd.tmpfiles.rules = [ "d /nix/.rw-store/builds 0755 root root -" ];
 
       programs.zsh.enable = true;
 
@@ -292,6 +334,11 @@ in
     attach
     clone
   ];
+
+  # start every boot with an empty writable store, like the tmpfs did before
+  systemd.services."microvm@${name}".preStart = ''
+    rm -f ${storeImage}
+  '';
 
   # allow script to start the VM without sudo
   security.polkit.extraConfig = ''
