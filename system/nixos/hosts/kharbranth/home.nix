@@ -31,6 +31,7 @@ in
     transmission_4-gtk
     vlc
     self.packages.${pkgs.stdenv.hostPlatform.system}.lumo-code
+    self.packages.${pkgs.stdenv.hostPlatform.system}.roam-research
     # zed-editor
     #
     switch
