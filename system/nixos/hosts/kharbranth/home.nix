@@ -26,7 +26,6 @@ in
     # neovide
     perf
     protonmail-desktop
-    # roam-research
     samply
     spotify
     transmission_4-gtk
