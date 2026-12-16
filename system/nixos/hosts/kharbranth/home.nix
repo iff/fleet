@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, self, ... }:
 
 let
   switch = pkgs.writeScriptBin "switch" ''
@@ -30,6 +30,7 @@ in
     spotify
     transmission_4-gtk
     vlc
+    self.packages.${pkgs.stdenv.hostPlatform.system}.lumo-code
     # zed-editor
     #
     switch

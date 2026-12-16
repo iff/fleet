@@ -2,6 +2,7 @@
   inputs,
   pkgs,
   user,
+  self,
   ...
 }:
 
@@ -193,6 +194,12 @@ in
             source = "${hostDir}/claude";
             mountPoint = "${guestHome}/.claude";
           }
+          {
+            proto = "virtiofs";
+            tag = "lumo";
+            source = "${hostDir}/lumo";
+            mountPoint = "${guestHome}/.lumo";
+          }
         ];
       };
 
@@ -261,6 +268,7 @@ in
 
       environment.systemPackages = [
         pkgs.claude-code
+        self.packages.${pkgs.stdenv.hostPlatform.system}.lumo-code
         pkgs.jujutsu
         inputs.nd.packages.${pkgs.stdenv.hostPlatform.system}.default
         # used by the zsh config
@@ -304,5 +312,6 @@ in
     "d ${hostDir} 0755 ${user} users - -"
     "d ${hostDir}/workspace 0755 ${user} users - -"
     "d ${hostDir}/claude 0700 ${user} users - -"
+    "d ${hostDir}/lumo 0700 ${user} users - -"
   ];
 }

@@ -135,6 +135,8 @@
         };
       };
 
+      packages.x86_64-linux.lumo-code = pkgsBySystem.x86_64-linux.callPackage ./pkgs/lumo-code.nix { };
+
       nixosConfigurations = mapAttrs' intoNixOs {
         kharbranth = { };
       };
