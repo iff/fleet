@@ -10,6 +10,23 @@ function take {
     cd $1
 }
 
+## easy jumps
+function s {
+    # TODO allow more than one arg for extra op? like push, or tree ls or so?
+    case $1 in
+        (d|downloads) cd ~/Downloads;;
+        (f|fleet) cd ~/src/fleet;;
+        (n|nvim) cd ~/src/nihilistic-nvim;;
+        (v|verion) cd ~/verion;;
+        (*) echo "unknown $1"; return 1;;
+    esac
+    ll
+}
+function _complete_s {
+    reply=(downloads fleet nvim verion)
+}
+compctl -K _complete_s s
+
 alias reload=". ~/.zshrc"
 alias ls="eza --header --git --time-style=relative --icons --no-permissions --no-user --long --mounts --sort=name"
 alias lr="ls --sort=newest"
