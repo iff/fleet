@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   pkgs,
   user,
@@ -7,6 +8,12 @@
   ...
 }:
 
+let
+  # the secret must never end up in the store or a vm share, vms can read both
+  cacheSecretDir = "/var/lib/harmonia-key";
+  # shared read-only with the vms so they trust the cache's key
+  cachePublicDir = "/var/lib/harmonia-public";
+in
 {
   imports = [
     ./hardware.nix
@@ -47,6 +54,43 @@
     dates = "weekly";
     options = "--delete-older-than 30d";
   };
+
+  # binary cache of the host store for the microvms; bound to loopback only
+  services.harmonia.cache = {
+    enable = true;
+    signKeyPaths = [ "${cacheSecretDir}/secret" ];
+    settings.bind = "127.0.0.1:5000";
+  };
+
+  systemd.services.harmonia = {
+    requires = [ "harmonia-keygen.service" ];
+    after = [ "harmonia-keygen.service" ];
+  };
+
+  systemd.services.harmonia-keygen = {
+    description = "generate the harmonia signing key outside the nix store";
+    wantedBy = [ "multi-user.target" ];
+    path = [ config.nix.package ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      UMask = "0077";
+    };
+    script = ''
+      if [ ! -f ${cacheSecretDir}/secret ]; then
+        nix-store --generate-binary-cache-key ${config.networking.hostName}-harmonia-1 \
+          ${cacheSecretDir}/secret ${cacheSecretDir}/public
+      fi
+      echo "extra-trusted-public-keys = $(cat ${cacheSecretDir}/public)" \
+        > ${cachePublicDir}/trusted-key.conf
+      chmod 0644 ${cachePublicDir}/trusted-key.conf
+    '';
+  };
+
+  systemd.tmpfiles.rules = [
+    "d ${cacheSecretDir} 0700 root root - -"
+    "d ${cachePublicDir} 0755 root root - -"
+  ];
 
   # services.sshguard = {
   #   enable = true;

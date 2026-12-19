@@ -9,6 +9,11 @@
 
 let
   hostTimeZone = config.time.timeZone;
+  # host binary cache, see harmonia in default.nix
+  cachePublicDir = "/var/lib/harmonia-public";
+  cacheKeyMount = "/run/host-cache-key";
+  # qemu user networking maps 10.0.2.2 to the host's loopback
+  cacheUrl = "http://10.0.2.2:5000";
   name = "hoid";
   cid = 3;
   hostDir = "/home/${user}/agents/${name}";
@@ -237,6 +242,13 @@ in
             source = "${hostDir}/lumo";
             mountPoint = "${guestHome}/.lumo";
           }
+          {
+            proto = "virtiofs";
+            tag = "cache-key";
+            source = cachePublicDir;
+            mountPoint = cacheKeyMount;
+            readOnly = true;
+          }
         ];
       };
 
@@ -249,11 +261,21 @@ in
             "nix-command"
             "flakes"
           ];
-          extra-substituters = [ "https://iff-dotfiles.cachix.org" ];
+          # the guest db does not know the host's paths; without the host cache, guest nix
+          # deletes them from the overlay (whiteouts) and rebuilds them
+          extra-substituters = [
+            "${cacheUrl}?priority=10"
+            "https://iff-dotfiles.cachix.org"
+          ];
           extra-trusted-public-keys = [
             "iff-dotfiles.cachix.org-1:9PzCJ44z3MuyvrvjkbbMWCDl5Rrf9nt3OZHq446Wn58="
           ];
         };
+        # the host cache key is generated on the host at runtime, so it cannot be part of
+        # the eval; `!include` silently skips the file if it is missing
+        extraOptions = ''
+          !include ${cacheKeyMount}/trusted-key.conf
+        '';
         # the default build dir is on the tmpfs root, which is too small for e.g. rust toolchains
         settings.build-dir = "/nix/.rw-store/builds";
         # microvm.nix does not go through lib.nixosSystem, so nothing pins nixpkgs for us
@@ -339,6 +361,12 @@ in
   systemd.services."microvm@${name}".preStart = ''
     rm -f ${storeImage}
   '';
+
+  # the cache-key share must exist before virtiofsd exports it
+  systemd.services."microvm-virtiofsd@${name}" = {
+    requires = [ "harmonia-keygen.service" ];
+    after = [ "harmonia-keygen.service" ];
+  };
 
   # allow script to start the VM without sudo
   security.polkit.extraConfig = ''
