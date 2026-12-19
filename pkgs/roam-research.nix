@@ -12,6 +12,7 @@
   expat,
   gdk-pixbuf,
   glib,
+  gsettings-desktop-schemas,
   gtk3,
   libX11,
   libXScrnSaver,
@@ -35,6 +36,7 @@
   nss,
   pango,
   udev,
+  wrapGAppsHook3,
 }:
 
 let
@@ -88,7 +90,17 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     dpkg
     makeWrapper
+    wrapGAppsHook3
   ];
+
+  # the gtk file chooser aborts without its gsettings schemas on XDG_DATA_DIRS
+  buildInputs = [
+    gsettings-desktop-schemas
+    gtk3
+  ];
+
+  # the hook's arguments are merged into the single wrapper below
+  dontWrapGApps = true;
 
   # autoPatchelfHook rewrites the bundled electron libraries too, which makes the binary
   # coredump; only the main executable gets its interpreter and rpath set
@@ -107,14 +119,18 @@ stdenv.mkDerivation {
       --set-rpath "${libPath}:$out/opt/Roam Research:\$ORIGIN" \
       "$out/opt/Roam Research/roam-research"
 
-    # libGL is dlopen'ed by the bundled libEGL.so, which does not inherit the executable's rpath
-    makeWrapper "$out/opt/Roam Research/roam-research" "$out/bin/roam-research" \
-      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ libGL ]}"
-
     substituteInPlace "$out/share/applications/com.roam-research.desktop-app.desktop" \
       --replace-fail '"/opt/Roam Research/roam-research"' roam-research
 
     runHook postInstall
+  '';
+
+  # gappsWrapperArgs is only populated before the fixup phase
+  postFixup = ''
+    # libGL is dlopen'ed by the bundled libEGL.so, which does not inherit the executable's rpath
+    makeWrapper "$out/opt/Roam Research/roam-research" "$out/bin/roam-research" \
+      "''${gappsWrapperArgs[@]}" \
+      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ libGL ]}"
   '';
 
   meta = {
