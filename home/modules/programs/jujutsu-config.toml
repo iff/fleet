@@ -4,7 +4,7 @@ email = "iff@yvesineichen.com"
 
 [aliases]
 ba = ["bookmark", "list", "-a"]
-f = ["git", "fetch"]
+f = ["git", "fetch", "--all-remotes"]
 pu = ["git", "push"]
 ed = ["edit"]
 dlog = ["log", "-r"]
