@@ -5,12 +5,12 @@
 }:
 
 let
-  version = "0.6.5";
+  version = "0.6.10";
 
   sources = {
     x86_64-linux = {
       target = "x86_64-unknown-linux-musl";
-      hash = "sha256-3Mu5rYiSqRo+1teFyefbbhzzQkUVnBTOjNRj576XBSk=";
+      hash = "sha256-zQKIMeeNK5t5ifMQeP5DzZoQXCLAWJJmvM8a/MwCukU=";
     };
   };
 
