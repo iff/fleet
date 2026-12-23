@@ -343,11 +343,11 @@
         "tree-sitter-lean": "tree-sitter-lean"
       },
       "locked": {
-        "lastModified": 1797232324,
-        "narHash": "sha256-2XyQZN/KXhaO3aaZn8d69+bKnXHJ4bBKzr/XIlbK7ZY=",
+        "lastModified": 1798019426,
+        "narHash": "sha256-ftZ0tDLW7QcikGUcRJ+QFEro0biDJA8yykAaPZRvtYE=",
         "owner": "iff",
         "repo": "nihilistic-nvim",
-        "rev": "01b691c915123b00297dd97582a5b2e17aa07cb0",
+        "rev": "04ba37943d9dc1b55a6deb9b54f4b7c846c15e97",
         "type": "github"
       },
       "original": {
@@ -439,11 +439,11 @@
     "nvim-lspconfig": {
       "flake": false,
       "locked": {
-        "lastModified": 1797169401,
-        "narHash": "sha256-9FtInUldIIDxXCew22dyiQU8aRH5y5e2XRvgSeuUorU=",
+        "lastModified": 1797780389,
+        "narHash": "sha256-51Edh2sUZIvmIyTIuZkgJ9ZPPmEqDGf/F48Z79XW+ow=",
         "owner": "neovim",
         "repo": "nvim-lspconfig",
-        "rev": "6b6f65de414c5e5962ce4f68e2a73bb4affcf334",
+        "rev": "69e09c3172550c5c345ebdde6e57e9967733c0d9",
         "type": "github"
       },
       "original": {
