@@ -140,6 +140,10 @@
         roam-research = pkgsBySystem.x86_64-linux.callPackage ./pkgs/roam-research.nix { };
       };
 
+      packages.aarch64-darwin = {
+        lumo-code = pkgsBySystem.aarch64-darwin.callPackage ./pkgs/lumo-code.nix { };
+      };
+
       nixosConfigurations = mapAttrs' intoNixOs {
         kharbranth = { };
       };

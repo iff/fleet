@@ -12,6 +12,10 @@ let
       target = "x86_64-unknown-linux-musl";
       hash = "sha256-zQKIMeeNK5t5ifMQeP5DzZoQXCLAWJJmvM8a/MwCukU=";
     };
+    aarch64-darwin = {
+      target = "aarch64-apple-darwin";
+      hash = "sha256-DmWHz7cbk24nz7knXd7cSFqT9bDF3fg8smqvkqf7EOY=";
+    };
   };
 
   system = stdenvNoCC.hostPlatform.system;
@@ -29,7 +33,7 @@ stdenvNoCC.mkDerivation {
   # the tarball holds a bare `lumo` binary at its root
   sourceRoot = ".";
 
-  # static musl binary, nothing to patch
+  # prebuilt binaries (static musl binary on linux, system frameworks only on darwin), nothing to patch
   dontConfigure = true;
   dontBuild = true;
   dontStrip = true;

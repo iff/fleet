@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, self, ... }:
 
 let
   switch = pkgs.writeScriptBin "switch" ''
@@ -20,6 +20,7 @@ in
     switch
     pkgs.bash
     pkgs.zsh
+    self.packages.${pkgs.stdenv.hostPlatform.system}.lumo-code
   ];
 
   dots = {
