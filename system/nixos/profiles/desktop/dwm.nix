@@ -92,7 +92,7 @@ in
     };
 
     services = {
-      redshift = {
+      gammastep = {
         enable = true;
         temperature = {
           day = 5700;
