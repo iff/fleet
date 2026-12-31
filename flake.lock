@@ -343,11 +343,11 @@
         "tree-sitter-lean": "tree-sitter-lean"
       },
       "locked": {
-        "lastModified": 1798019426,
-        "narHash": "sha256-ftZ0tDLW7QcikGUcRJ+QFEro0biDJA8yykAaPZRvtYE=",
+        "lastModified": 1798697734,
+        "narHash": "sha256-n++qmJBRv9avftEuIU80Wsd/gSXKKLo41/S0KBoiRsA=",
         "owner": "iff",
         "repo": "nihilistic-nvim",
-        "rev": "04ba37943d9dc1b55a6deb9b54f4b7c846c15e97",
+        "rev": "626b2eba8148b8c91a658abe84350f05357399b2",
         "type": "github"
       },
       "original": {
@@ -406,11 +406,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1798117420,
-        "narHash": "sha256-3JbMOm22c9+edqJPdHHyrNy2zn7h1H2W5NJuYBT8C/M=",
+        "lastModified": 1798613536,
+        "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "c6886d43ba48ee635b6fdd0959ce725b4d72efd2",
+        "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
         "type": "github"
       },
       "original": {
@@ -439,11 +439,11 @@
     "nvim-lspconfig": {
       "flake": false,
       "locked": {
-        "lastModified": 1797780389,
-        "narHash": "sha256-51Edh2sUZIvmIyTIuZkgJ9ZPPmEqDGf/F48Z79XW+ow=",
+        "lastModified": 1798399672,
+        "narHash": "sha256-zhDg0ILteToOllzS9sJ5oE2ItBcdRoB+VhmTD8Og+BQ=",
         "owner": "neovim",
         "repo": "nvim-lspconfig",
-        "rev": "69e09c3172550c5c345ebdde6e57e9967733c0d9",
+        "rev": "d74c816c4917a3b752adb68b24f82c3900088705",
         "type": "github"
       },
       "original": {
@@ -455,11 +455,11 @@
     "nvim-treesitter-textobjects": {
       "flake": false,
       "locked": {
-        "lastModified": 1788416986,
-        "narHash": "sha256-5f2oiz/c/7/cIj+AUaFuB+sm7ZAfwoQeY4r3+XfUDrI=",
+        "lastModified": 1797933239,
+        "narHash": "sha256-r/v391J0AJM+YC18pepI7bM2OBq3PaKSaMb8onXaR8o=",
         "owner": "nvim-treesitter",
         "repo": "nvim-treesitter-textobjects",
-        "rev": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",
+        "rev": "34c0fd669f59b4e4f3d5d0e35989007cce9d7a4c",
         "type": "github"
       },
       "original": {
@@ -725,11 +725,11 @@
     "tree-sitter-lean": {
       "flake": false,
       "locked": {
-        "lastModified": 1796115691,
-        "narHash": "sha256-A0TfvO3C6X/9iqrONhIEFC2UFbDMKwlf4GQWNvHvdXs=",
+        "lastModified": 1798033419,
+        "narHash": "sha256-t/JfHojWcLUqnsAyVqQ/vZdML4naB7OVRk/1RU9GZ08=",
         "owner": "Julian",
         "repo": "tree-sitter-lean",
-        "rev": "eb87b4b1387e7962652075f5d1506119a8dfdea4",
+        "rev": "c7642ea8d749a4b03c836afeb339601426c9ab0b",
         "type": "github"
       },
       "original": {
