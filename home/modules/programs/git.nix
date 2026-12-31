@@ -62,6 +62,11 @@ let
             user="Yves Ineichen iff@yvesineichen.com"
             ;;
 
+        (iff.io@tangled.org:/iff.io/*)
+            key=private
+            user="Yves Ineichen iff@yvesineichen.com"
+            ;;
+
         (git@tangled.org:iff.io/*)
             key=private
             user="Yves Ineichen iff@yvesineichen.com"
@@ -73,16 +78,6 @@ let
             ;;
 
         (git@github.com:wereHamster/*)
-            key=private
-            user="Yves Ineichen iff@yvesineichen.com"
-            ;;
-
-        (git@github.com:pulp-platform/*)
-            key=private
-            user="Yves Ineichen iff@yvesineichen.com"
-            ;;
-
-        (git@github.com:grantae/*)
             key=private
             user="Yves Ineichen iff@yvesineichen.com"
             ;;
